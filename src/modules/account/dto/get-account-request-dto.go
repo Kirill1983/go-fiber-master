@@ -15,9 +15,13 @@ import (
 const DEFAULT_ACCOUNT_COUNT = 100
 const DEFAULT_ACCOUNT_OFFSET = 0
 
+// TODO мапа используется только для keys ?
 var GetAvailableAccountSortField = map[string]string{
 	"id":         "account.id",
 	"updated_at": "account.updated_at",
+	"address":    "account.address",
+	"name":       "account.name",
+	"memo":       "account.memo",
 }
 
 var GetAvailableAccountSortFieldList = func() []string {
@@ -31,6 +35,7 @@ var GetAvailableAccountSortFieldList = func() []string {
 type GetAccountRequestDto struct {
 	Offset  int                    `query:"offset" json:"offset" validate:"min=0" default:"0" example:"5"`
 	Count   int                    `query:"count" json:"count" validate:"min=1,max=100" default:"100" example:"20"`
+	Search  *string                `query:"search" json:"search" validate:"omitempty,min=1,max=65535" default:"" example:"abc"`
 	Status  entities.AccountStatus `query:"status" json:"status" validate:"omitempty,AccountStatusValidation" example:"On"`
 	OrderBy string                 `query:"orderBy" json:"orderBy" validate:"omitempty,max=255" example:"id ASC"`
 }
@@ -93,8 +98,10 @@ func GetAccountRequestDtoValidateErrorMessage(err validator.FieldError) string {
 		errorMessage = fmt.Sprintf("%s must be greater than or equal %s", err.Field(), err.Param())
 	} else if err.Field() == "Status" && err.Tag() == "AccountStatusValidation" {
 		errorMessage = fmt.Sprintf("%s must be one of the next values: %s", err.Field(), strings.Join(entities.AccountStatusList, ","))
-	} else if err.Field() == "OrderBy" && err.Tag() == "max" {
+	} else if (err.Field() == "OrderBy" || err.Field() == "Search") && err.Tag() == "max" {
 		errorMessage = fmt.Sprintf("%s must be shorter than or equal to %s characters", err.Field(), err.Param())
+	} else if (err.Field() == "Search") && err.Tag() == "min" {
+		errorMessage = fmt.Sprintf("%s must be longer than or equal to %s character or not set at all", err.Field(), err.Param())
 	} else {
 		errorMessage = errorMessages.DefaultFieldErrorMessage(err.Field())
 	}

@@ -122,6 +122,40 @@ func TestListSort[T any](list []T, orderBy string) bool {
 				isSorted = false
 				break
 			}
+		} else if fieldType.Kind() == reflect.Ptr {
+			beforeValue, ok1 := before.(*string)
+			currentValue, ok2 := current.(*string)
+
+			if beforeValue == nil && currentValue == nil {
+				return true
+			}
+
+			if beforeValue == nil && currentValue != nil {
+				if sortParams[1] == "ASC" {
+					return true
+				}
+				if sortParams[1] == "DESC" {
+					return false
+				}
+			}
+
+			if beforeValue != nil && currentValue == nil {
+				if sortParams[1] == "ASC" {
+					return false
+				}
+				if sortParams[1] == "DESC" {
+					return true
+				}
+			}
+
+			// Ensure both values are valid before comparison
+			if !ok1 || !ok2 {
+				return false
+			}
+			if sortParams[1] == "ASC" && *beforeValue < *currentValue || sortParams[1] == "DESC" && *beforeValue > *currentValue {
+				isSorted = false
+				break
+			}
 		} else {
 			logger.Logger.Fatal().Msg("Unsupported type")
 		}
@@ -165,11 +199,22 @@ func getFieldValue(obj interface{}, fieldName string) (interface{}, bool) {
 	}
 	return nil, false
 }
-
 func CompareAccount(t *testing.T, account *entities.Account, accountDto accountModuleDto.AccountDto) {
 	assert.Equal(t, account.Id, accountDto.Id)
 	assert.Equal(t, account.Address, accountDto.Address)
 	assert.Equal(t, string(account.Status), accountDto.Status)
+	assert.Equal(t, account.Name, accountDto.Name)
+	assert.Equal(t, account.Memo, accountDto.Memo)
+	assert.Equal(t, account.Rank, uint8(accountDto.Rank))
 	assert.Equal(t, account.CreatedAt, accountDto.CreatedAt)
 	assert.Equal(t, account.UpdatedAt, accountDto.UpdatedAt)
+}
+
+func CompareAccountsWithoutDates(t *testing.T, account *entities.Account, accountExp entities.Account) {
+	assert.Equal(t, account.Id, accountExp.Id)
+	assert.Equal(t, account.Address, accountExp.Address)
+	assert.Equal(t, account.Status, accountExp.Status)
+	assert.Equal(t, account.Name, accountExp.Name)
+	assert.Equal(t, account.Memo, accountExp.Memo)
+	assert.Equal(t, account.Rank, accountExp.Rank)
 }

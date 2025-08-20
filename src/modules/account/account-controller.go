@@ -15,7 +15,8 @@ import (
 // @Param offset query int false "This is paging offset. 0 by default" minimum(0) default(0)
 // @Param count query int false "Max item count in single response. 100 by default" minimum(1) maximum(100) default(100)
 // @Param status query string false "Account statuses: On, Off" Enums(On,Off) default(On)
-// @Param orderBy query string false "Comma-separated sort order options (sort fields: id, updated, sort order: ASC,DESC)" default(id ASC)
+// @Param search query string false "search by contains in address, name or memo fields."
+// @Param orderBy query string false "Comma-separated sort order options (sort fields: id, updated, address, name, memo sort order: ASC,DESC)" default(id ASC)
 // @Param X-API-Key header string true "Admin api key"
 // @Success 200 {object} accountModuleDto.GetAccountResponseDto
 // @Failure 400 {object} errorHelpers.ResponseBadRequestErrorHTTP{}
@@ -30,7 +31,7 @@ func GetAccounts(c *fiber.Ctx) error {
 	if err != nil {
 		return err
 	}
-	accounts, total := getAccounts(dto.Status, orderParams, dto.Offset, dto.Count)
+	accounts, total := getAccounts(dto.Status, dto.Search, orderParams, dto.Offset, dto.Count)
 	return c.Status(fiber.StatusOK).JSON(accountModuleDto.CreateGetAccountResponseDto(dto.Offset, dto.Count, total, accounts))
 }
 
@@ -52,7 +53,7 @@ func CreateAccount(c *fiber.Ctx) error {
 	if err != nil {
 		return err
 	}
-	account, err := createAccount(dto.Address, dto.Status)
+	account, err := createAccount(dto.Address, dto.Status, dto.Name, dto.Rank, dto.Memo)
 	if err != nil {
 		return err
 	}

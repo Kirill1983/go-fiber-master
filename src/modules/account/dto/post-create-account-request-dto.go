@@ -14,6 +14,9 @@ import (
 type PostCreateAccountRequestDto struct {
 	Address string                 `json:"address" validate:"AccountAddressValidation" example:"1JzfdUygUFk2M6KS3ngFMGRsy5vsH4N37a"`
 	Status  entities.AccountStatus `json:"status" validate:"AccountStatusValidation" enums:"On,Off" example:"On"`
+	Name    string                 `json:"name" validate:"min=1,max=255" example:"abc"`
+	Rank    int                    `json:"rank" validate:"min=0,max=100" example:"22"`
+	Memo    *string                `json:"memo" validate:"omitempty,min=1,max=65535" example:"memo"`
 }
 
 var postCreateAccountRequestDtoValidator *validator.Validate
@@ -55,6 +58,18 @@ func PostCreateAccountRequestDtoValidateErrorMessage(err validator.FieldError) s
 		errorMessage = fmt.Sprintf("%s format is wrong", err.Field())
 	} else if err.Field() == "Status" && err.Tag() == "AccountStatusValidation" {
 		errorMessage = fmt.Sprintf("%s must be one of the next values: %s", err.Field(), strings.Join(entities.AccountStatusList, ","))
+	} else if err.Field() == "Rank" && (err.Tag() == "min") {
+		errorMessage = fmt.Sprintf("%s must be greater than or equal %s", err.Field(), err.Param())
+	} else if err.Field() == "Rank" && (err.Tag() == "max") {
+		errorMessage = fmt.Sprintf("%s must be less than or equal %s", err.Field(), err.Param())
+	} else if err.Field() == "Name" && (err.Tag() == "min") {
+		errorMessage = fmt.Sprintf("%s must be longer than or equal to %s character", err.Field(), err.Param())
+	} else if err.Field() == "Name" && (err.Tag() == "max") {
+		errorMessage = fmt.Sprintf("%s must be shorter than or equal to %s characters", err.Field(), err.Param())
+	} else if err.Field() == "Memo" && (err.Tag() == "min") {
+		errorMessage = fmt.Sprintf("%s must be longer than or equal to %s character or not set at all", err.Field(), err.Param())
+	} else if err.Field() == "Memo" && (err.Tag() == "max") {
+		errorMessage = fmt.Sprintf("%s must be shorter than or equal to %s characters or not set at all", err.Field(), err.Param())
 	} else {
 		errorMessage = errorMessages.DefaultFieldErrorMessage(err.Field())
 	}

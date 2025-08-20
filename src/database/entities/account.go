@@ -21,6 +21,9 @@ type Account struct {
 	Address   string          `json:"address" gorm:"uniqueIndex:account_address_unique_idx;type:varchar(64);not null"`
 	Balance   decimal.Decimal `json:"balance" gorm:"type:decimal(64,8);default:0;not null"`
 	Status    AccountStatus   `json:"status" gorm:"index:account_status_idx;type:enum('On','Off');not null"`
+	Name      string          `json:"name" gorm:"index:account_name_idx;type:varchar(255);not null"`
+	Rank      uint8           `json:"rank" gorm:"type:tinyint unsigned;not null"`
+	Memo      *string         `json:"memo" gorm:"index:account_memo_idx;type:text"`
 	CreatedAt int64           `json:"created_at" gorm:"autoCreateTime;not null"`
 	UpdatedAt int64           `json:"updated_at" gorm:"autoUpdateTime;index:account_updated_at_idx;not null"`
 }
@@ -30,10 +33,13 @@ func (Account) TableName() string {
 	return AccountTable
 }
 
-func CreateAccount(address string, status AccountStatus) *Account {
+func CreateAccount(address string, status AccountStatus, name string, rank int, memo *string) *Account {
 	return &Account{
 		Address: address,
 		Status:  status,
+		Name:    name,
+		Rank:    uint8(rank),
+		Memo:    memo,
 	}
 }
 

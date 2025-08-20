@@ -6,6 +6,7 @@ import (
 	testDatabase "go-fiber-test-job/test/database"
 	accountTests "go-fiber-test-job/test/tests/account"
 	cronTests "go-fiber-test-job/test/tests/cron"
+	repositoryTests "go-fiber-test-job/test/tests/repository"
 	"testing"
 )
 
@@ -19,6 +20,7 @@ func TestMain(m *testing.M) {
 }
 
 func TestAllRoutes(t *testing.T) {
+	t.Run("TestRepository", repositoryTests.TestRepository)
 	t.Run("TestAccountRoute", accountTests.TestAccountRoute)
 	t.Run("TestCronRoute", cronTests.TestCronRoute)
 }

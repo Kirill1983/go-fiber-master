@@ -84,6 +84,9 @@ func TestUpdateAccountsBalancesRoute_Success(t *testing.T) {
 
 		assert.Equal(t, (*accountBefore).Id, accountAfter.Id)
 		assert.Equal(t, (*accountBefore).Address, accountAfter.Address)
+		assert.Equal(t, (*accountBefore).Name, accountAfter.Name)
+		assert.Equal(t, (*accountBefore).Rank, accountAfter.Rank)
+		assert.Equal(t, (*accountBefore).Memo, accountAfter.Memo)
 		assert.Equal(t, mockAccountsBalance[accountAfter.Id].String(), accountAfter.Balance.String())
 		assert.Equal(t, (*accountBefore).CreatedAt, accountAfter.CreatedAt)
 		assert.GreaterOrEqual(t, accountAfter.UpdatedAt, (*accountBefore).UpdatedAt)

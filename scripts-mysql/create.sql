@@ -4,10 +4,16 @@ CREATE TABLE account (
     address VARCHAR(64) NOT NULL,
     balance DECIMAL(64, 8) NOT NULL DEFAULT 0,
     status ENUM('On', 'Off') NOT NULL,
+    name VARCHAR(255) NOT NULL,
+    rank TINYINT UNSIGNED NOT NULL,
+    memo TEXT,
     created_at INT NOT NULL,
     updated_at INT NOT NULL,
     PRIMARY KEY (id),
     UNIQUE INDEX account_address_unique_idx (address),
     INDEX account_status_idx (status),
-    INDEX account_updated_idx (updated_at)
+    INDEX account_updated_idx (updated_at),
+    INDEX account_name_idx (name),
+    INDEX account_memo_idx (memo(1024)),
+    CHECK (rank >= 0 AND rank <= 100)
 );

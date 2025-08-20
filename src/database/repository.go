@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"go-fiber-test-job/src/database/entities"
 	"gorm.io/gorm"
+	"strings"
 )
 
 func accountTableName() string {
@@ -22,11 +23,11 @@ func getDb(tx *gorm.DB) *gorm.DB {
 
 ///// Account queries
 
-func GetAccountsAndTotal(status entities.AccountStatus, orderParams map[string]string, offset int, count int) ([]*entities.Account, int64) {
+func GetAccountsAndTotal(status entities.AccountStatus, search *string, orderParams map[string]string, offset int, count int) ([]*entities.Account, int64) {
 	var total int64
 	var accounts []*entities.Account
-	query := getBaseAccountsQuery(status)
-	totalQuery := getBaseAccountsQuery(status)
+	query := getBaseAccountsQuery(status, search)
+	totalQuery := getBaseAccountsQuery(status, search)
 	for key, value := range orderParams {
 		query = query.Order(fmt.Sprintf("account.%s %s", key, value))
 	}
@@ -38,10 +39,28 @@ func GetAccountsAndTotal(status entities.AccountStatus, orderParams map[string]s
 	return accounts, total
 }
 
-func getBaseAccountsQuery(status entities.AccountStatus) *gorm.DB {
+func getBaseAccountsQuery(status entities.AccountStatus, search *string) *gorm.DB {
 	query := DbConn.Table(accountTableName() + " account")
+	var searchQuery strings.Builder
+	args := make([]interface{}, 0, 4)
+
+	// eq status field
 	if status != "" {
-		query = query.Where("account.status = ?", status)
+		searchQuery.WriteString("account.status = ?")
+		args = append(args, status)
+	}
+
+	// LIKE for address/name/memo fields
+	if search != nil && len(*search) > 0 {
+		if searchQuery.Len() > 0 {
+			searchQuery.WriteString(" AND ")
+		}
+		searchQuery.WriteString("(account.address like ? OR account.name like ? OR account.memo like ?)")
+		args = append(args, "%"+*search+"%", "%"+*search+"%", "%"+*search+"%")
+	}
+
+	if searchQuery.Len() > 0 {
+		query = query.Where(searchQuery.String(), args...)
 	}
 	return query
 }
